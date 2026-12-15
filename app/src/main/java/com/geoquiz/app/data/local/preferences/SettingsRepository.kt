@@ -51,10 +51,6 @@ class SettingsRepository @Inject constructor(
         prefs[PLAYER_NAME_KEY] ?: ""
     }
 
-    val adsRemoved: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[ADS_REMOVED_KEY] ?: false
-    }
-
     /**
      * The versionCode the one-off "What's new" screen (P10-F) last showed to this player, or
      * `null` before that has ever been decided. Compared against [WHATS_NEW_VERSION] by
@@ -100,12 +96,6 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    suspend fun setAdsRemoved(removed: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[ADS_REMOVED_KEY] = removed
-        }
-    }
-
     /** Records that the player has seen (or will never see) the "What's new" screen for [version]. */
     suspend fun setWhatsNewSeenVersion(version: Int) {
         dataStore.edit { prefs ->
@@ -127,12 +117,8 @@ class SettingsRepository @Inject constructor(
         private val VIBRATION_KEY = booleanPreferencesKey("vibration")
         private val SOUND_EFFECTS_KEY = booleanPreferencesKey("sound_effects")
         private val PLAYER_NAME_KEY = stringPreferencesKey("player_name")
-        /** Kept by "Reset all data" so a paying user never sees ads before Play restores the purchase. */
-        val ADS_REMOVED_KEY = booleanPreferencesKey("ads_removed")
-
         /**
-         * Kept by "Reset all data" for the same reason as [ADS_REMOVED_KEY] (D10): resetting a
-         * device is not the same as a fresh install, so it must not bring the "What's new" screen
+         * Kept by "Reset all data" (D10): resetting a device is not the same as a fresh install, so it must not bring the "What's new" screen
          * back for a player who already saw it, or show it to one who legitimately never will.
          */
         val WHATS_NEW_SEEN_VERSION_KEY = intPreferencesKey("whats_new_seen_version")

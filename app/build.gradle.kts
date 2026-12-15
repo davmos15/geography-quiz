@@ -206,9 +206,6 @@ dependencies {
     // Play Games Services
     implementation(libs.play.services.games.v2)
 
-    // Play Billing
-    implementation(libs.play.billing)
-
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

@@ -73,8 +73,7 @@ An Android geography quiz app that challenges players to name countries, capital
 - Track incoming/outgoing challenges
 
 ### No ads
-- The app shows no ads and sells nothing (AdMob and the consent flow were removed in December 2026)
-- Play Billing is still included only to recognise an earlier "Remove ads" purchase
+- The app shows no ads and sells nothing (AdMob, the consent flow and Play Billing were removed in December 2026)
 
 ---
 
@@ -91,7 +90,6 @@ An Android geography quiz app that challenges players to name countries, capital
 | Async | Kotlin Coroutines + Flow |
 | Navigation | Jetpack Navigation (Compose) |
 | Auth/Social | Google Play Games Services |
-| Purchases | Google Play Billing (recognises earlier "Remove ads" purchases only) |
 | Images | Coil 3 (bundled SVG flags) |
 | Build | Gradle Kotlin DSL + Version Catalogs |
 | Testing | JUnit + MockK |
@@ -107,7 +105,7 @@ app/src/main/java/com/geoquiz/app/
 │   │   ├── db/           # Room database, DAOs, entities, migrations
 │   │   └── preferences/  # DataStore repositories (settings, achievements)
 │   ├── repository/       # CountryRepository, QuizHistory, SavedQuiz, Challenge
-│   └── service/          # AdManager, PlayGamesAchievementService
+│   └── service/          # Play Games, sound and haptics
 ├── domain/
 │   ├── model/            # Country, Quiz, QuizCategory, QuizState, Achievement
 │   └── usecase/          # ValidateAnswer, CalculateScore, GetCountriesForQuiz

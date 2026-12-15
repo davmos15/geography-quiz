@@ -120,23 +120,23 @@ class ResetAllDataUseCaseTest {
     }
 
     @Test
-    fun `clears settings and player name but keeps ads_removed and whats_new_seen_version`() = runTest {
+    fun `clears settings, player name and the old ads_removed flag but keeps whats_new_seen_version`() = runTest {
         settingsStore.edit {
             it[booleanPreferencesKey("show_timer")] = false
             it[booleanPreferencesKey("show_flags")] = true
             it[booleanPreferencesKey("show_country_hint")] = true
             it[booleanPreferencesKey("hard_mode")] = true
             it[stringPreferencesKey("player_name")] = "Sam"
-            it[SettingsRepository.ADS_REMOVED_KEY] = true
+            it[booleanPreferencesKey("ads_removed")] = true
             it[SettingsRepository.WHATS_NEW_SEEN_VERSION_KEY] = 18
         }
 
         useCase()()
 
         val prefs = settingsStore.data.first()
-        assertEquals(true, prefs[booleanPreferencesKey("ads_removed")])
+        assertNull(prefs[booleanPreferencesKey("ads_removed")])
         assertEquals(18, prefs[intPreferencesKey("whats_new_seen_version")])
-        assertEquals(setOf("ads_removed", "whats_new_seen_version"), prefs.asMap().keys.map { it.name }.toSet())
+        assertEquals(setOf("whats_new_seen_version"), prefs.asMap().keys.map { it.name }.toSet())
     }
 
     @Test
@@ -153,32 +153,21 @@ class ResetAllDataUseCaseTest {
         val pins = PinnedCategoriesRepository(settingsStore)
         pins.setPinned("countries", "region", "Africa", pinned = true)
         pins.setPinned("flags", "flagcolor", "red", pinned = true)
-        settingsStore.edit { it[SettingsRepository.ADS_REMOVED_KEY] = true }
         assertEquals(2, pins.pinnedCategories.first().size)
 
         useCase()()
 
         assertTrue(pins.pinnedCategories.first().isEmpty())
         assertNull(settingsStore.data.first()[PinnedCategoriesRepository.PINNED_CATEGORIES_KEY])
-        assertEquals(true, settingsStore.data.first()[SettingsRepository.ADS_REMOVED_KEY])
     }
 
     @Test
-    fun `does not create ads_removed when it was never set`() = runTest {
+    fun `leaves settings empty when nothing is kept`() = runTest {
         settingsStore.edit { it[stringPreferencesKey("player_name")] = "Sam" }
 
         useCase()()
 
         assertTrue(settingsStore.data.first().asMap().isEmpty())
-    }
-
-    @Test
-    fun `keeps ads_removed false when stored as false`() = runTest {
-        settingsStore.edit { it[SettingsRepository.ADS_REMOVED_KEY] = false }
-
-        useCase()()
-
-        assertEquals(false, settingsStore.data.first()[SettingsRepository.ADS_REMOVED_KEY])
     }
 
     @Test
@@ -235,6 +224,5 @@ class ResetAllDataUseCaseTest {
         }
 
         assertEquals("Sam", settingsStore.data.first()[stringPreferencesKey("player_name")])
-        assertNull(settingsStore.data.first()[SettingsRepository.ADS_REMOVED_KEY])
     }
 }

@@ -132,7 +132,6 @@ in by Coil) are covered by the in-app Open-source licences screen.
 | Coil (coil-compose, coil-svg) | `io.coil-kt.coil3:*` | 3.1.0 | Apache 2.0 | https://github.com/coil-kt/coil |
 | AndroidSVG (transitive, via coil-svg) | `com.caverock:androidsvg-aar` | 1.4 | Apache 2.0 | https://github.com/BigBadaboom/androidsvg |
 | Google Play Games Services v2 | `com.google.android.gms:play-services-games-v2` | 21.0.0 | Google proprietary (Android SDK licence) | https://developer.android.com/games/pgs/overview |
-| Google Play Billing Library | `com.android.billingclient:billing-ktx` | 8.3.0 | Google proprietary ([Play Billing Library terms](https://developer.android.com/google/play/billing/integrate)) | https://developer.android.com/google/play/billing |
 | AboutLibraries (Open-source licences screen) | `com.mikepenz:aboutlibraries-compose-m3` (+ `aboutlibraries-core`) | 11.6.3 | Apache 2.0 | https://github.com/mikepenz/AboutLibraries |
 
 ### Build and test only (not shipped)

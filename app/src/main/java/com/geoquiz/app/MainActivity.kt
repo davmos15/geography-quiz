@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
-import com.geoquiz.app.data.service.BillingRepository
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.data.service.PlayGamesSyncManager
 import com.geoquiz.app.domain.challenge.AcceptIncomingChallengeUseCase
@@ -31,7 +30,6 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var playGamesSyncManager: PlayGamesSyncManager
     @Inject lateinit var acceptIncomingChallenge: AcceptIncomingChallengeUseCase
     @Inject lateinit var challengeLinkSigner: ChallengeLinkSigner
-    @Inject lateinit var billingRepository: BillingRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +38,6 @@ class MainActivity : ComponentActivity() {
         // Pushes local achievements and leaderboard totals to Play Games on sign-in,
         // reconnection and new unlocks (no-op after the first call)
         playGamesSyncManager.start()
-        billingRepository.connect()
         // Only for a fresh launch: after rotation or process death the challenge is already saved
         // and the back stack restored, so re-handling would navigate (or warn) a second time.
         if (savedInstanceState == null) handleDeepLink(intent?.data)
@@ -54,8 +51,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         playGamesService.setActivity(this)
-        // Picks up pending purchases that completed while the app was in the background
-        lifecycleScope.launch { billingRepository.restorePurchases() }
     }
 
     override fun onStop() {

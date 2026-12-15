@@ -1,6 +1,6 @@
 # Release keep rules (audited in Phase 2, task 2.9).
 # Covered without extra rules here:
-# - Play Billing, DataStore, Coil, AboutLibraries and Navigation ship consumer rules in their AARs.
+# - DataStore, Coil, AboutLibraries and Navigation ship consumer rules in their AARs.
 #   AboutLibraries reads R.raw.aboutlibraries by direct reference, so resource shrinking keeps it.
 # - Enums are parsed by their own id fields (QuizMode.fromId, CategoryGroup.fromId,
 #   QuizCategory.fromRoute), never by reflection or Enum.valueOf on obfuscated names.

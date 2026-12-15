@@ -3,11 +3,6 @@
     <string name="app_name">Geography Quiz</string>
     <string translatable="false" name="play_games_app_id">629035481115</string>
 
-    <!-- AdMob -->
-    <string translatable="false" name="admob_app_id">ca-app-pub-2224190606606657~6807352706</string>
-    <string translatable="false" name="admob_banner_id">ca-app-pub-2224190606606657/6070762209</string>
-    <string translatable="false" name="admob_interstitial_id">ca-app-pub-2224190606606657/4757680535</string>
-
     <!-- Common -->
     <string name="action_back">Back</string>
 
@@ -111,7 +106,7 @@
     <string name="settings_reset_all_data">Reset all data</string>
     <string name="settings_reset_all_data_summary">Delete your quiz history, achievements and settings on this device</string>
     <string name="reset_dialog_title">Reset all data?</string>
-    <string name="reset_dialog_body">This permanently deletes the following from this device:\n\n• Quiz history and statistics\n• Challenges\n• Your saved quiz\n• Achievement progress\n• Settings and your player name\n\nThese are kept:\n\n• Your remove-ads purchase\n• Achievements already unlocked on Google Play Games\n\nThis can\'t be undone.</string>
+    <string name="reset_dialog_body">This permanently deletes the following from this device:\n\n• Quiz history and statistics\n• Challenges\n• Your saved quiz\n• Achievement progress\n• Settings and your player name\n\nThese are kept:\n\n• Achievements already unlocked on Google Play Games\n\nThis can\'t be undone.</string>
     <string name="reset_dialog_confirm">Reset</string>
     <string name="reset_done">All data reset</string>
     <string name="reset_failed">Couldn\'t reset your data. Please try again.</string>
@@ -122,8 +117,6 @@
     <string name="settings_credits_summary">Data sources, flag images and open-source licences</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_privacy_policy_summary">Opens in your browser</string>
-    <string name="settings_privacy_options">Privacy options</string>
-    <string name="settings_privacy_options_summary">Review or change your ad consent choices</string>
     <string translatable="false" name="privacy_policy_url">https://geoquiz-app.netlify.app/privacy-policy.html</string>
 
     <!-- Credits and licences -->

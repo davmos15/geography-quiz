@@ -1,6 +1,5 @@
 package com.geoquiz.app.ui.results
 
-import android.app.Activity
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,7 +107,6 @@ fun ResultsScreen(
         is ResultsUiState.Loaded -> {
             val result = state.result
             val practice = if (state.modeSpec.supportsPractice) result.practiceCategoryOrNull() else null
-            InterstitialAfterFirstFrame(viewModel)
             ResultsContent(
                 score = result.score,
                 correctAnswers = result.correct,
@@ -164,23 +161,6 @@ fun ResultsScreen(
                 // list.
                 completedQuiz = result
             )
-        }
-    }
-}
-
-/**
- * Shows a due interstitial only after the Results content has been composed and drawn: the
- * effect starts once this composition is applied, and the next frame callback comes after that
- * frame was drawn.
- */
-@Composable
-private fun InterstitialAfterFirstFrame(viewModel: ResultsViewModel) {
-    val due by viewModel.interstitialDue.collectAsStateWithLifecycle()
-    val activity = LocalContext.current as? Activity
-    if (due && activity != null) {
-        LaunchedEffect(Unit) {
-            withFrameNanos { }
-            viewModel.showDueInterstitial(activity)
         }
     }
 }

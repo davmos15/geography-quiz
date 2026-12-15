@@ -1,9 +1,6 @@
 package com.geoquiz.app.ui.settings
 
 import com.geoquiz.app.ui.components.WrappingTopAppBar
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -78,12 +73,8 @@ fun SettingsScreen(
     val vibration by viewModel.vibration.collectAsStateWithLifecycle()
     val soundEffects by viewModel.soundEffects.collectAsStateWithLifecycle()
     val showCountryHint by viewModel.showCountryHint.collectAsStateWithLifecycle()
-    val adsRemoved by viewModel.adsRemoved.collectAsStateWithLifecycle()
-    val removeAdsPrice by viewModel.removeAdsPrice.collectAsStateWithLifecycle()
-    val privacyOptionsRequired by viewModel.privacyOptionsRequired.collectAsStateWithLifecycle()
     val resetStatus by viewModel.resetStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val activity = context.findActivity()
     val uriHandler = LocalUriHandler.current
     var debugTapCount by remember { mutableIntStateOf(0) }
     val debugMenuOpenedMessage = stringResource(R.string.debug_menu_opened)
@@ -279,32 +270,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (adsRemoved) {
-                Text(
-                    text = "Ads removed",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Button(
-                    onClick = { activity?.let { viewModel.purchaseRemoveAds(it) } },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Remove Ads${removeAdsPrice?.let { " - $it" } ?: ""}")
-                }
-            }
-
-            TextButton(
-                onClick = { viewModel.restorePurchases() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Restore Purchases")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider()
             SettingsSectionHeader(stringResource(R.string.settings_section_data))
             SettingsActionRow(
                 title = stringResource(R.string.settings_reset_all_data),
@@ -334,14 +299,6 @@ fun SettingsScreen(
                     runCatching { uriHandler.openUri(privacyPolicyUrl) }
                 }
             )
-            if (privacyOptionsRequired && activity != null) {
-                SettingsActionRow(
-                    title = stringResource(R.string.settings_privacy_options),
-                    summary = stringResource(R.string.settings_privacy_options_summary),
-                    icon = Icons.Default.PrivacyTip,
-                    onClick = { viewModel.showPrivacyOptions(activity) }
-                )
-            }
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
@@ -438,14 +395,4 @@ private fun ResetAllDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             }
         }
     )
-}
-
-/** Walks the context wrappers to find the hosting Activity (the UMP privacy options form needs it). */
-private fun Context.findActivity(): Activity? {
-    var current: Context? = this
-    while (current is ContextWrapper) {
-        if (current is Activity) return current
-        current = current.baseContext
-    }
-    return null
 }

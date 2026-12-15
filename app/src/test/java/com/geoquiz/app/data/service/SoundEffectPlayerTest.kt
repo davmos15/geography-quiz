@@ -18,7 +18,7 @@ import org.robolectric.Shadows.shadowOf
 
 /**
  * [SoundEffectPlayer] wraps real [android.media.SoundPool]/[AudioManager], so this follows the
- * Robolectric + fake pattern already used for `data/service` classes (see `AdManagerTest`),
+ * Robolectric + fake pattern used for `data/service` classes,
  * faking only [SettingsRepository] and driving the system ringer with Robolectric's
  * `ShadowAudioManager`.
  */

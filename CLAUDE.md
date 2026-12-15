@@ -20,7 +20,7 @@ CI (`.github/workflows/ci.yml`) runs build, unit tests and lint on every PR.
 Never commit `signing.properties`, `*.jks` or `local.properties`. `signing.properties` also holds `challengeHmacKey` (signs challenge links); every release must use the same key. Debug builds and CI fall back to a dev key.
 
 ## Architecture conventions
-- Single `:app` module, package `com.geoquiz.app`: `data` (Room in `data/local/db`, DataStore in `data/local/preferences`, repositories, services such as ads, billing, Play Games), `domain` (models, repository interfaces, use cases), `ui` (one package per screen, Compose + Material 3), `di` (Hilt modules).
+- Single `:app` module, package `com.geoquiz.app`: `data` (Room in `data/local/db`, DataStore in `data/local/preferences`, repositories, services such as Play Games), `domain` (models, repository interfaces, use cases), `ui` (one package per screen, Compose + Material 3), `di` (Hilt modules).
 - MVVM: `@HiltViewModel` per screen exposing `StateFlow`; composables stay free of business logic. Logic lives in use cases or repositories and gets unit tests.
 - Navigation: string routes in `ui/navigation/Screen.kt`, graph in `ui/navigation/AppNavigation.kt`.
 - Room schema changes need a migration in `di/DatabaseModule.kt` and an exported schema in `app/schemas/`.

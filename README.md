@@ -72,12 +72,8 @@ An Android geography quiz app that challenges players to name countries, capital
 - Compare scores, times and accuracy on a result card
 - Track incoming/outgoing challenges
 
-### Ads
-- Banner ads on home screen
-- Interstitial ads between quizzes
-- Ads are non-personalised and child-directed for every user, with consent requested where required by law
-- One-off "Remove ads" purchase via Google Play Billing
-- Debug builds use Google test ad IDs
+### No ads
+- The app shows no ads and sells nothing (AdMob, the consent flow and Play Billing were removed in December 2026)
 
 ---
 
@@ -94,8 +90,6 @@ An Android geography quiz app that challenges players to name countries, capital
 | Async | Kotlin Coroutines + Flow |
 | Navigation | Jetpack Navigation (Compose) |
 | Auth/Social | Google Play Games Services |
-| Ads | Google AdMob + User Messaging Platform (consent) |
-| Purchases | Google Play Billing |
 | Images | Coil 3 (bundled SVG flags) |
 | Build | Gradle Kotlin DSL + Version Catalogs |
 | Testing | JUnit + MockK |
@@ -111,7 +105,7 @@ app/src/main/java/com/geoquiz/app/
 │   │   ├── db/           # Room database, DAOs, entities, migrations
 │   │   └── preferences/  # DataStore repositories (settings, achievements)
 │   ├── repository/       # CountryRepository, QuizHistory, SavedQuiz, Challenge
-│   └── service/          # AdManager, PlayGamesAchievementService
+│   └── service/          # Play Games, sound and haptics
 ├── domain/
 │   ├── model/            # Country, Quiz, QuizCategory, QuizState, Achievement
 │   └── usecase/          # ValidateAnswer, CalculateScore, GetCountriesForQuiz
@@ -124,7 +118,6 @@ app/src/main/java/com/geoquiz/app/
 │   ├── achievements/     # Achievements screen
 │   ├── challenges/       # Challenge screens (accept, list)
 │   ├── settings/         # Settings screen
-│   ├── ads/              # Banner ad composable
 │   └── theme/            # Material 3 theme, colours
 ├── di/                   # Hilt modules (Database, Repository)
 └── MainActivity.kt       # Single activity, navigation graph

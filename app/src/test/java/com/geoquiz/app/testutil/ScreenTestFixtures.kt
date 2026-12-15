@@ -13,10 +13,6 @@ import com.geoquiz.app.data.local.preferences.SettingsRepository
 import com.geoquiz.app.data.repository.ChallengeRepository
 import com.geoquiz.app.data.repository.QuizHistoryRepository
 import com.geoquiz.app.data.repository.SavedQuizRepository
-import com.geoquiz.app.data.service.AdManager
-import com.geoquiz.app.data.service.BillingRepository
-import com.geoquiz.app.data.service.ConsentManager
-import com.geoquiz.app.data.service.InterstitialPolicy
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.data.service.SoundEffectPlayer
 import com.geoquiz.app.domain.challenge.ChallengeLinkSigner
@@ -170,7 +166,6 @@ object ScreenTestFixtures {
             ),
             settingsRepository = settingsRepository(showTimer = showTimer, vibration = vibration),
             savedQuizRepository = savedQuizRepository,
-            adManager = mockk<AdManager>(relaxed = true),
             soundEffectPlayer = mockk<SoundEffectPlayer>(relaxed = true),
             clock = FrozenClock,
             countryRepository = countryRepository(allCountries),
@@ -193,16 +188,11 @@ object ScreenTestFixtures {
         val playGames = mockk<PlayGamesAchievementService>(relaxed = true) {
             every { playerName } returns MutableStateFlow("A friend")
         }
-        val policy = mockk<InterstitialPolicy>(relaxed = true) {
-            every { onQuizCompleted(any()) } returns false
-        }
         return ResultsViewModel(
             savedStateHandle = SavedStateHandle(mapOf(Screen.Results.ARG_RESULT_ID to result.id)),
             playGamesService = playGames,
             challengeRepository = mockk<ChallengeRepository>(relaxed = true),
             completedQuizRepository = FakeCompletedQuizRepository(result),
-            adManager = mockk<AdManager>(relaxed = true),
-            interstitialPolicy = policy,
             challengeLinkSigner = ChallengeLinkSigner("test-key-0123456789abcdef".toByteArray()),
             gameModes = TestGameModes.registry(extraModes = extraModes)
         )
@@ -296,21 +286,11 @@ object ScreenTestFixtures {
     fun defaultFlagStates(): List<FeatureFlagState> =
         FeatureFlag.entries.map { FeatureFlagState(it, enabled = it.defaultEnabled, overridden = false) }
 
-    fun settingsViewModel(): SettingsViewModel {
-        val billing = mockk<BillingRepository>(relaxed = true) {
-            every { adsRemoved } returns MutableStateFlow(false)
-            every { price } returns MutableStateFlow("A$4.99")
-        }
-        val consent = mockk<ConsentManager>(relaxed = true) {
-            every { privacyOptionsRequired } returns MutableStateFlow(false)
-        }
-        return SettingsViewModel(
+    fun settingsViewModel(): SettingsViewModel =
+        SettingsViewModel(
             settingsRepository = settingsRepository(showTimer = true),
-            billingRepository = billing,
-            consentManager = consent,
             resetAllData = mockk<ResetAllDataUseCase>(relaxed = true)
         )
-    }
 }
 
 /** Runs `Dispatchers.Main` (and so `viewModelScope`) on an unconfined test dispatcher. */

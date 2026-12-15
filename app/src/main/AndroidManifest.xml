@@ -6,12 +6,11 @@
     <!-- 2.10: lets PlayGamesSyncManager notice when connectivity returns so offline achievement
          unlocks reach Play Games. Normal permission; reads network state only, no data collected. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- D8: every user is treated as child-directed, so the advertising ID is never used.
-         play-services-ads merges this permission in; strip it from the final manifest. -->
+    <!-- The app shows no ads and never uses the advertising ID. Strip it (and the Privacy
+         Sandbox ad permissions below) in case a library ever merges them in. -->
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
-    <!-- D8: no Privacy Sandbox ad ID, attribution or topics for a child-directed audience. -->
     <uses-permission
         android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
         tools:node="remove" />
@@ -36,10 +35,6 @@
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
             android:value="@string/play_games_app_id" />
-
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="@string/admob_app_id" />
 
         <activity
             android:name=".MainActivity"

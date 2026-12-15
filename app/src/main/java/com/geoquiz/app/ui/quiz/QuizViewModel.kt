@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.geoquiz.app.data.local.preferences.SettingsRepository
 import com.geoquiz.app.data.local.db.SavedQuizEntity
 import com.geoquiz.app.data.repository.SavedQuizRepository
-import com.geoquiz.app.data.service.AdManager
 import com.geoquiz.app.data.service.SoundEffectPlayer
 import com.geoquiz.app.domain.feedback.ComboTracker
 import com.geoquiz.app.domain.model.AnswerResult
@@ -49,7 +48,6 @@ class QuizViewModel @Inject constructor(
     private val completeQuiz: CompleteQuizUseCase,
     private val settingsRepository: SettingsRepository,
     private val savedQuizRepository: SavedQuizRepository,
-    private val adManager: AdManager,
     private val soundEffectPlayer: SoundEffectPlayer,
     private val clock: MonotonicClock,
     private val countryRepository: CountryRepository,
@@ -158,7 +156,6 @@ class QuizViewModel @Inject constructor(
     private var submitJob: Job? = null
 
     init {
-        adManager.preloadInterstitial()
         viewModelScope.launch {
             // Settings first: the difficulty decides typo tolerance and strikes and is recorded
             // with the result.
@@ -537,7 +534,7 @@ class QuizViewModel @Inject constructor(
      *
      * The result id is stored in the SavedStateHandle before recording, so a screen recreated
      * after process death reuses it: the use case then returns the stored result without
-     * recording again. Any interstitial is decided and shown on Results, after it has rendered.
+     * recording again.
      */
     private fun finishQuizIfComplete() {
         val current = _uiState.value

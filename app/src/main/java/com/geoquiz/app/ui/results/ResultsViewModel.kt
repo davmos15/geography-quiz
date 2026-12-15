@@ -1,14 +1,11 @@
 package com.geoquiz.app.ui.results
 
-import android.app.Activity
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geoquiz.app.data.local.db.ChallengeEntity
 import com.geoquiz.app.data.repository.ChallengeRepository
-import com.geoquiz.app.data.service.AdManager
-import com.geoquiz.app.data.service.InterstitialPolicy
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.domain.challenge.ChallengeLinkSigner
 import com.geoquiz.app.domain.mode.GameModeRegistry
@@ -50,11 +47,6 @@ sealed interface ResultsUiState {
 /**
  * Loads the finished quiz by the id in the route (`results/{resultId}`), so Results survives
  * process death.
- *
- * Results is only reached from a freshly finished quiz, so the first time this screen loads a
- * result it counts that quiz with [InterstitialPolicy] and decides whether to show an
- * interstitial. The decision is made once per Results entry: a flag in the SavedStateHandle
- * stops a Results screen restored after process death from counting the quiz again.
  */
 @HiltViewModel
 class ResultsViewModel @Inject constructor(
@@ -62,8 +54,6 @@ class ResultsViewModel @Inject constructor(
     private val playGamesService: PlayGamesAchievementService,
     private val challengeRepository: ChallengeRepository,
     private val completedQuizRepository: CompletedQuizRepository,
-    private val adManager: AdManager,
-    private val interstitialPolicy: InterstitialPolicy,
     private val challengeLinkSigner: ChallengeLinkSigner,
     private val gameModes: GameModeRegistry
 ) : ViewModel() {
@@ -87,10 +77,6 @@ class ResultsViewModel @Inject constructor(
     /** The signed challenge link for sharing this result, or null (new modes, D35, or not opened yet). */
     val shareLink: StateFlow<String?> = savedStateHandle.getStateFlow<String?>(KEY_SHARE_LINK, null)
 
-    /** True while an interstitial is due; the screen shows it once Results has rendered. */
-    private val _interstitialDue = MutableStateFlow(false)
-    val interstitialDue: StateFlow<Boolean> = _interstitialDue.asStateFlow()
-
     init {
         viewModelScope.launch {
             val result = resultId?.let { completedQuizRepository.get(it) }
@@ -98,7 +84,6 @@ class ResultsViewModel @Inject constructor(
                 _uiState.value = ResultsUiState.Missing
                 return@launch
             }
-            decideInterstitial(result)
             _uiState.value = ResultsUiState.Loaded(
                 result = result,
                 modeSpec = gameModes.findOrDefault(result.quizModeId).spec,
@@ -114,23 +99,6 @@ class ResultsViewModel @Inject constructor(
                 _challengeResult.value = challengeRepository.getChallengeById(challengeId)
             }
         }
-    }
-
-    private fun decideInterstitial(result: CompletedQuiz) {
-        if (savedStateHandle.get<Boolean>(KEY_AD_DECIDED) == true) return
-        savedStateHandle[KEY_AD_DECIDED] = true
-        _interstitialDue.value = interstitialPolicy.onQuizCompleted(result.timeSeconds)
-    }
-
-    /**
-     * Called by the screen after the loaded Results content has been drawn. Shows the due
-     * interstitial at most once; the player stays on Results when it closes. Only an ad that
-     * actually appeared resets the frequency cap.
-     */
-    fun showDueInterstitial(activity: Activity) {
-        if (!_interstitialDue.value) return
-        _interstitialDue.value = false
-        adManager.showInterstitial(activity, onShown = interstitialPolicy::onInterstitialShown)
     }
 
     /** Results' Share button (8.3): prepares the share link once, then opens the preview. */
@@ -209,8 +177,5 @@ class ResultsViewModel @Inject constructor(
     companion object {
         private const val KEY_SHARE_OPEN = "results_share_open"
         private const val KEY_SHARE_LINK = "results_share_link"
-
-        /** Set once the interstitial decision for this Results entry has been made. */
-        internal const val KEY_AD_DECIDED = "results_ad_decided"
     }
 }

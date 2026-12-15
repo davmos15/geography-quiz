@@ -7,7 +7,6 @@ import com.geoquiz.app.data.local.preferences.AchievementRepository
 import com.geoquiz.app.data.local.preferences.SettingsRepository
 import com.geoquiz.app.data.repository.QuizHistoryRepository
 import com.geoquiz.app.data.repository.SavedQuizRepository
-import com.geoquiz.app.data.service.AdManager
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.data.service.SoundEffectPlayer
 import com.geoquiz.app.domain.feedback.ComboTracker
@@ -85,7 +84,6 @@ class QuizViewModelTest {
     private val validateCapitalAnswer = mockk<ValidateCapitalAnswerUseCase>()
     private val settingsRepository = mockk<SettingsRepository>(relaxed = true)
     private val savedQuizRepository = mockk<SavedQuizRepository>(relaxed = true)
-    private val adManager = mockk<AdManager>(relaxed = true)
     private val soundEffectPlayer = mockk<SoundEffectPlayer>(relaxed = true)
 
     /** The quiz set (THREE) plus outsiders for Easy distractors. */
@@ -180,7 +178,6 @@ class QuizViewModelTest {
             completeQuiz = completeQuiz,
             settingsRepository = settingsRepository,
             savedQuizRepository = savedQuizRepository,
-            adManager = adManager,
             soundEffectPlayer = soundEffectPlayer,
             clock = clock,
             countryRepository = countryRepository,
@@ -344,13 +341,12 @@ class QuizViewModelTest {
     }
 
     @Test
-    fun `completion goes straight to Results, with no interstitial on the quiz screen`() {
+    fun `completion goes straight to Results`() {
         val vm = viewModel(routeHandle())
         vm.onGiveUp()
         runCurrent()
 
         assertEquals(QuizCompletion.Step.NAVIGATE, vm.completion.value?.step)
-        verify(exactly = 0) { adManager.showInterstitial(any(), any(), any()) }
         vm.onNavigatedToResults()
         assertEquals(QuizCompletion.Step.DONE, vm.completion.value?.step)
     }

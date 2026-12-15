@@ -65,7 +65,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geoquiz.app.R
 import com.geoquiz.app.domain.mode.dailychallenge.DailyChallengeGenerator
 import com.geoquiz.app.domain.streak.StreakStatus
-import com.geoquiz.app.ui.ads.BannerAd
 import com.geoquiz.app.ui.components.A11yText
 import com.geoquiz.app.ui.components.SEGMENT_LABEL_CHROME
 import com.geoquiz.app.ui.components.TWO_PANE_MAX_WIDTH
@@ -283,8 +282,6 @@ private fun LazyGridScope.playBrowse(
         fullWidth("surprise/${content.modeId}") {
             SurpriseMeButton(enabled = state.surpriseMeReady, onClick = onSurprise)
         }
-
-        fullWidth("banner") { BannerAd(modifier = Modifier.padding(vertical = 8.dp)) }
 
         fullWidth("categories-heading") { SectionHeading(stringResource(R.string.play_categories_heading)) }
 

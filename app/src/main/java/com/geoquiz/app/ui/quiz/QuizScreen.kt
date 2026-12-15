@@ -142,8 +142,7 @@ fun QuizScreen(
         if ((context as? Activity)?.isChangingConfigurations != true) viewModel.onBackgrounded()
     }
 
-    // Once the quiz is recorded, go to Results. Any interstitial is shown there, after Results
-    // has rendered (see ResultsScreen), never on the way.
+    // Once the quiz is recorded, go to Results.
     LaunchedEffect(completion) {
         val done = completion ?: return@LaunchedEffect
         when (done.step) {

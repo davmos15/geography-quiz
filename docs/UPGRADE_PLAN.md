@@ -141,7 +141,8 @@ Collected here by any session that finds one. Never block on them; flag and move
 - [ ] Privacy policy: Phase 1 rewrote it (child-directed ads, UMP, Billing, Reset all data). Replace the GitHub issues contact with the support email (`<!-- TODO(owner) -->` in `docs/privacy-policy.html`). It goes live on geoquiz-app.netlify.app when the Phase 1 PR merges.
 - [ ] Confirm `flag_colors.json` and `flag_elements.json` were authored for GeoQuiz, not copied from another quiz or site; then drop "owner to confirm" in `data/SOURCES.md`.
 - [ ] Record which mledoze/countries release or commit `countries.json` came from (SHA-256 is in `data/SOURCES.md`), or pin it on the next refresh.
-- [ ] AdMob console: publish a GDPR/EEA consent message (Privacy & messaging) so UMP can show a form. Then check on a device with UMP debug geography = EEA whether the Settings "Privacy options" row appears with the under-age tag on.
+- [x] ~~AdMob console: publish a GDPR/EEA consent message~~ (no longer needed: ads removed, D78).
+- [ ] After the no-ads release is live (D78): Play Console → App content → Ads: "No"; Advertising ID: "No"; update Data safety (drop the AdMob data types); deactivate the `remove_ads` in-app product (Monetise → Products); remove the app from AdMob (and any app-ads.txt). Then decide trader status in Play Console (deadline 1 Feb 2027).
 - [ ] Play Console: confirm Play Games Services sign-in is acceptable for a mixed-audience app under the Families policy.
 - [ ] Play Games bulk import expects `AchievementsIconsMappings.csv` (Google's doc, checked in Phase 9; the script writes and zips that one). The stale duplicate `AchievementsIconMappings.csv` was deleted in Phase 9 (Dav approved).
 - [ ] Upload the store images regenerated in Phase 9 (icon, feature graphic, 8 phone screenshots in `store_assets/screenshots/`) and paste the text from `docs/STORE_LISTING.md`.
@@ -159,8 +160,8 @@ Filled in by Phase 0 (session 1, 2026-10-07) and kept current. Agents read this 
 `J/` = `app/src/main/java/com/geoquiz/app/`.
 
 **Stack and build**
-- Single `:app` module. Kotlin 2.2.21 (KSP2 2.2.21-2.0.5), AGP 8.13.2, Gradle 8.14.5, Compose BOM 2024.12, Material 3, Hilt 2.57.2, Room 2.7.2, Roborazzi 1.76.0 (since 3.6a; Kotlin 2.3 needs Hilt 2.60 → AGP 9, see D26), DataStore 1.1.1, Navigation Compose 2.8.5, kotlinx.serialization, AdMob (play-services-ads 23.6.0), Play Games v2, Play Billing 8.3. minSdk 26, compileSdk/targetSdk 36, versionCode 18, versionName 3.0.0 (D64; was 17 / 2.7.2).
-- Release: R8 minify + resource shrinking already on (`app/build.gradle.kts`); `app/proguard-rules.pro` keeps Room, kotlinx.serialization, Hilt, Play Games, Ads. Signing from `signing.properties` (gitignored).
+- Single `:app` module. Kotlin 2.2.21 (KSP2 2.2.21-2.0.5), AGP 8.13.2, Gradle 8.14.5, Compose BOM 2024.12, Material 3, Hilt 2.57.2, Room 2.7.2, Roborazzi 1.76.0 (since 3.6a; Kotlin 2.3 needs Hilt 2.60 → AGP 9, see D26), DataStore 1.1.1, Navigation Compose 2.8.5, kotlinx.serialization, Play Games v2, Play Billing 8.3 (AdMob and UMP removed, D78). minSdk 26, compileSdk/targetSdk 36, versionCode 18, versionName 3.0.0 (D64; was 17 / 2.7.2).
+- Release: R8 minify + resource shrinking already on (`app/build.gradle.kts`); `app/proguard-rules.pro` keeps Room, kotlinx.serialization, Hilt, Play Games. Signing from `signing.properties` (gitignored).
 - Local build needs `local.properties` with `sdk.dir=C\:/Users/.../Android/Sdk` (forward slashes on Windows).
 - CI: `.github/workflows/ci.yml` (added Phase 0) runs `assembleDebug testDebugUnitTest lintDebug`. Lint was clean at baseline.
 - `buildConfig = true` (added Phase 0 for `BuildConfig.DEBUG`).
@@ -173,7 +174,7 @@ Filled in by Phase 0 (session 1, 2026-10-07) and kept current. Agents read this 
 - `J/di`: `AppModule` (`@ApplicationScope` scope), `DatabaseModule` (builder + migrations), `RepositoryModule`, `FeatureFlagModule`.
 - `J/domain/model`: `QuizCategory`, `CategoryGroup`, `FlagCategoryGroup`, `QuizMode`, `QuizState`/`AnswerResult`, `Quiz`, `QuizResult`, `Achievement`, `ChallengeDeepLink`, `Country`, `FeatureFlag`.
 - `J/domain/usecase`: `GetCountriesFor{Quiz,CapitalQuiz,FlagQuiz}UseCase`, `Validate{,Capital}AnswerUseCase`, `NormalizeInputUseCase`, `CalculateScoreUseCase`.
-- `J/ui`: home (Countries), capitals, flags, category, quiz (+components), results, settings, stats, achievements, challenges, ads (`BannerAd`), share (`ShareUtils`), navigation, theme, debug (Phase 0).
+- `J/ui`: home (Countries), capitals, flags, category, quiz (+components), results, settings, stats, achievements, challenges, share (`ShareUtils`), navigation, theme, debug (Phase 0).
 
 **Modes and navigation**
 - `QuizMode` enum: COUNTRIES, CAPITALS, FLAGS. Every mode is "type all the names in the set" (no multiple choice). Flags mode = type the countries whose flags match a colour/element filter; it uses the country validator.
@@ -278,10 +279,8 @@ Filled in by Phase 0 (session 1, 2026-10-07) and kept current. Agents read this 
 - `FlagAssetsPresentTest` hard-codes the 197 filter (also in `fetch_flags.py` and `tools/data/export_aliases.py`); keep them in sync if the country list changes.
 
 **Ads, billing, Play Games**
-- Since Phase 1 (D8): `J/data/service/ConsentManager.kt` runs UMP 3.2.0 (`gatherConsent` from `MainActivity.onCreate`, under-age tag) and initialises the Mobile Ads SDK once, after `AdTagging.requestConfiguration()` (TFCD + TFUA + rating G). SDK calls sit behind `ConsentGateway` / `InterstitialAdLoader` (bound in `J/di/AdsModule.kt`) so they are unit-tested. `BannerAd` (Hilt `@EntryPoint`) and `AdManager.preloadInterstitial` wait for `canRequestAds`. The manifest removes `AD_ID` and the three `ACCESS_ADSERVICES_*` permissions (`tools:node="remove"`). UMP 4.0.0 exists; we stayed on 3.x.
-- UMP testing: no debug geography is wired up. To see the form, add `ConsentDebugSettings` (EEA + test device hash from logcat) in `GoogleConsentGateway.requestConsent` behind `BuildConfig.DEBUG`, or add a debug-menu action.
-- Interstitials (since 2.4): preloaded in `QuizViewModel.init`; `J/data/service/InterstitialPolicy.kt` (in memory) allows one per 3 completed quizzes (give-ups count), never after a quiz under 60 s of play, reset only when an ad actually shows. `ResultsViewModel` decides once per Results entry and the screen shows it after its first frame. Skipped if `ads_removed`. Banners on the three home screens.
-- Billing: one INAPP product `remove_ads`; restore on resume and from Settings.
+- No ads since D78 (December 2026): AdMob, UMP, banners, interstitials, the frequency cap and the Settings "Privacy options" row are gone. The manifest still removes `AD_ID` and the three `ACCESS_ADSERVICES_*` permissions (`tools:node="remove"`) as a guard.
+- Billing: one INAPP product `remove_ads`. Since D78 nothing is sold (the Settings Remove Ads / Restore Purchases buttons are gone); `BillingRepository` still connects on launch and restores on resume, so it only records an earlier purchase in `ads_removed`. Removing Billing entirely is an open decision for Dav (D78).
 - Achievements: **38** in the `Achievement` enum (`J/domain/model/Achievement.kt`, the single source; `generate_achievements_zip.py` parses it and `--check` runs in CI), mapped to IDs in `PlayGamesAchievementIds.kt` (`PlayGamesAchievementIdsTest`). Local DataStore is the source of truth; `J/data/service/PlayGamesSyncManager.kt` re-syncs all unlocks and leaderboard totals on every sign-in, when a validated network returns and when the unlock set changes (debounced 2 s, needs an attached activity).
 
 **Challenges and deep links** (since 2.7)
@@ -296,8 +295,8 @@ Filled in by Phase 0 (session 1, 2026-10-07) and kept current. Agents read this 
 - Existing UI hard-codes English strings. `strings.xml` held only IDs until Phase 0. New UI uses `strings.xml`.
 
 **Settings**
-- 4 switches (timer, flags, country hint, hard mode), Remove Ads / Restore Purchases. The quiz screen has its own settings sheet with the same toggles (`QuizScreen.kt:349`). The Settings column now scrolls.
-- Since Phase 1: "Data" section with Reset all data (`J/domain/usecase/ResetAllDataUseCase.kt`: Room user tables in one transaction via `TransactionRunner`, achievements DataStore, settings DataStore except `ads_removed`, flag overrides; DataStores provided with `@SettingsStore`/`@AchievementStore` in `J/di/UserDataModule.kt`). "About" section: Credits and licences (`J/ui/credits/CreditsScreen.kt`, route `credits`), Privacy policy (browser), Privacy options (only when UMP requires it). Open-source licences: `J/ui/credits/OpenSourceLicencesScreen.kt` (route `open_source_licences`), AboutLibraries 11.6.3 reading `R.raw.aboutlibraries` generated by the plugin.
+- 4 switches (timer, flags, country hint, hard mode). (Remove Ads / Restore Purchases removed in D78.) The quiz screen has its own settings sheet with the same toggles (`QuizScreen.kt:349`). The Settings column now scrolls.
+- Since Phase 1: "Data" section with Reset all data (`J/domain/usecase/ResetAllDataUseCase.kt`: Room user tables in one transaction via `TransactionRunner`, achievements DataStore, settings DataStore except `ads_removed`, flag overrides; DataStores provided with `@SettingsStore`/`@AchievementStore` in `J/di/UserDataModule.kt`). "About" section: Credits and licences (`J/ui/credits/CreditsScreen.kt`, route `credits`), Privacy policy (browser). (Privacy options removed in D78.) Open-source licences: `J/ui/credits/OpenSourceLicencesScreen.kt` (route `open_source_licences`), AboutLibraries 11.6.3 reading `R.raw.aboutlibraries` generated by the plugin.
 - Debug builds: tap the Settings title 7 times to open the debug menu (feature-flag overrides).
 
 **Tests**
@@ -587,6 +586,7 @@ Status: 9.1–9.5 done in session 13 (2026-10-17), prepare only: nothing uploade
 | D74 | "US states and Canadian provinces" is renamed "States and territories" and adds Australia's 8 states and territories (Dav). `admin1_50m.bin` now includes AU. Jervis Bay is dropped. AU postal codes are overridden to NSW/VIC/QLD/WA/SA/TAS/ACT/NT. Australia has its own LAEA projection (134, −28). The persisted category labels for US/CA are unchanged; Australia's is "Australian states and territories". The shared quantisation grid now spans AU, so US/CA vertices are stored at about 0.005° instead of 0.002°, which is still below the 50m simplification tolerance. | Decided |
 | D75 | What's new (Dav): a one-off full-screen dialog over the app for players updating to 3.0.0. It lists the enabled new modes plus the changes. It is dismissed with Got it, close or back, and records `whats_new_seen_version` = `WHATS_NEW_VERSION` (18). Fresh installs, detected when the install time equals the update time and there is no quiz history, never see it. Reset all data keeps the key (like D10). Debug menu has "Show What's new again". A later release bumps the constant. | Decided |
 | D76 | Country silhouettes leave out 9 countries whose outline isn't recognisable at 50m: land covers under 1% of the box, or the largest part has ≤ 4 vertices. They are KIR, FSM, MHL, PLW, TON, MDV, TUV, VAT and MCO (`SilhouetteLegibility`, checked against a 197-country contact sheet, Dav reported Tuvalu). Rivers, mountains and lakes open framed on the feature but can zoom out to a context area of at least 3× the frame, about 2,500–4,000 km. | Decided |
+| D78 | No ads (Dav, 2026-12-16): AdMob, UMP and every ad placement removed so Dav can work towards declaring non-trader on Google Play and keep his home address off the listing. Play lists in-app purchases as a trader signal too, so the Remove Ads purchase is no longer offered; Billing stays in the build (restore only) until Dav decides whether to remove it. Supersedes D8 and task 2.4. | Decided |
 | D77 | `usa.svg` draws its 50 stars with an SVG `<marker>`, which AndroidSVG ignores, so the flag showed with no stars (Dav). `tools/flags/fetch_flags.py` rewrites them as the same star shapes in one explicit path. No other bundled flag uses `<marker>`. | Decided |
 
 ---
@@ -1265,3 +1265,9 @@ Each session appends one entry:
   - `bundleRelease`: passed (19.5 min). `app-release.aab` 10.9 MB, versionCode 18 / 3.0.0, `jar verified`, signed by the upload key (SHA-256 `05:DE:14:…`). Nothing uploaded.
   - Not re-run: `assembleDebug testDebugUnitTest lintDebug` (only a test fixture and docs changed; `verifyRoborazziDebug` compiled and ran the unit-test sources).
 - Next session starts at: see the top of this file.
+
+### Session 16 – 2026-12-16 – Remove ads (D78)
+- Scope (Dav: remove ads so the home address can come off the Play listing). Branch `chore/remove-ads` from `main` (81994dc). Worked from a cloud session with no Android SDK, so CI is the build and test gate.
+- Done: removed `play-services-ads` and `user-messaging-platform` (catalogue, Gradle, ProGuard keep rules), the AdMob app ID meta-data and ad unit strings, `AdManager`, `AdTagging`, `ConsentGateway`, `ConsentManager`, `InterstitialAdLoader`, `InterstitialPolicy`, `AdsModule`, `BannerAd`, the Play banner slot, the Results interstitial, the Settings purchase buttons and Privacy options row, and their tests. Reset dialog no longer lists the remove-ads purchase. Privacy policy, README, store listing and third-party notices updated.
+- Kept: Play Billing (`BillingRepository`, connect on launch, restore on resume, `ads_removed` in DataStore and in Reset all data) pending Dav's decision (D78).
+- Verification: CI (`assembleDebug verifyRoborazziDebug lintDebug`). Settings goldens change (purchase buttons gone) and are re-recorded from CI output.

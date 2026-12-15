@@ -52,7 +52,7 @@ MADE FOR EVERYONE
 • Works fully offline.
 • Dark theme, large text support and screen reader support.
 • Correct answers are shown in blue with a tick, wrong ones in orange with a cross, so colour is never the only cue.
-• Suitable for all ages. Ads are non-personalised, and a one-off purchase removes them.
+• Suitable for all ages. No ads and nothing to buy.
 
 Country data from mledoze/countries (ODbL). Maps made with Natural Earth. Flags from flag-icons (MIT). Full credits are in the app.
 ```

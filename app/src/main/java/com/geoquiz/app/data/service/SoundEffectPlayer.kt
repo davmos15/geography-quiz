@@ -43,7 +43,7 @@ class SoundEffectPlayer @Inject constructor(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     /** Internal (not private) so `SoundEffectPlayerTest` can inspect playback with Robolectric's
-     * `ShadowSoundPool`, the same Robolectric + fake pattern as `AdManagerTest`. */
+     * `ShadowSoundPool`, with a Robolectric shadow and fakes. */
     internal val soundPool: SoundPool = SoundPool.Builder()
         .setMaxStreams(MAX_STREAMS)
         .setAudioAttributes(
@@ -104,8 +104,7 @@ class SoundEffectPlayer @Inject constructor(
 }
 
 /**
- * Lets a leaf composable reach the singleton [SoundEffectPlayer] without a ViewModel, the same
- * pattern [com.geoquiz.app.ui.ads.BannerAd] already uses for `ConsentManager`: Results plays the
+ * Lets a leaf composable reach the singleton [SoundEffectPlayer] without a ViewModel: Results plays the
  * perfect-score chime directly (alongside the confetti celebration), since `ResultsViewModel`
  * has no other reason to depend on it.
  */

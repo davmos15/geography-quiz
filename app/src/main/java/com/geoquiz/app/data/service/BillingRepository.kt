@@ -28,6 +28,13 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Play Billing for the old one-off `remove_ads` product.
+ *
+ * Since D78 the app shows no ads and offers nothing for sale, so [launchPurchaseFlow] has no
+ * caller. Connecting and restoring still run, which only records an earlier purchase. Whether to
+ * remove Billing entirely is an open decision (see D78 in docs/UPGRADE_PLAN.md).
+ */
 @Singleton
 class BillingRepository @Inject constructor(
     @ApplicationContext private val context: Context,

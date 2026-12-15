@@ -3,8 +3,6 @@ package com.geoquiz.app.ui.results
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import com.geoquiz.app.data.repository.ChallengeRepository
-import com.geoquiz.app.data.service.AdManager
-import com.geoquiz.app.data.service.InterstitialPolicy
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.domain.challenge.ChallengeLinkParseResult
 import com.geoquiz.app.domain.challenge.ChallengeLinkSigner
@@ -56,8 +54,6 @@ class ResultsViewModelShareLinkTest {
         playGames,
         challengeRepository,
         FakeCompletedQuizRepository(),
-        mockk<AdManager>(relaxed = true),
-        mockk<InterstitialPolicy>(relaxed = true),
         signer,
         com.geoquiz.app.testutil.TestGameModes.registry()
     )
@@ -165,8 +161,6 @@ class ResultsViewModelShareLinkTest {
             playGames,
             challengeRepository,
             FakeCompletedQuizRepository(quiz),
-            mockk<AdManager>(relaxed = true),
-            mockk<InterstitialPolicy>(relaxed = true),
             signer,
             com.geoquiz.app.testutil.TestGameModes.registry()
         ).also { dispatcher.scheduler.advanceUntilIdle() }

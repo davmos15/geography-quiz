@@ -11,7 +11,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
 import com.geoquiz.app.data.service.BillingRepository
-import com.geoquiz.app.data.service.ConsentManager
 import com.geoquiz.app.data.service.PlayGamesAchievementService
 import com.geoquiz.app.data.service.PlayGamesSyncManager
 import com.geoquiz.app.domain.challenge.AcceptIncomingChallengeUseCase
@@ -33,7 +32,6 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var acceptIncomingChallenge: AcceptIncomingChallengeUseCase
     @Inject lateinit var challengeLinkSigner: ChallengeLinkSigner
     @Inject lateinit var billingRepository: BillingRepository
-    @Inject lateinit var consentManager: ConsentManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,8 +41,6 @@ class MainActivity : ComponentActivity() {
         // reconnection and new unlocks (no-op after the first call)
         playGamesSyncManager.start()
         billingRepository.connect()
-        // Ads stay off until UMP consent allows them (D8 tagging is applied at initialisation)
-        consentManager.gatherConsent(this)
         // Only for a fresh launch: after rotation or process death the challenge is already saved
         // and the back stack restored, so re-handling would navigate (or warn) a second time.
         if (savedInstanceState == null) handleDeepLink(intent?.data)

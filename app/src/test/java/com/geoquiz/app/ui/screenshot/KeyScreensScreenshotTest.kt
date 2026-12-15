@@ -33,8 +33,7 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Determinism: real screen ViewModels over fixed fakes ([ScreenshotScreens]); coroutines run on
  * an unconfined test dispatcher whose virtual time never advances, and the quiz clock is frozen,
- * so the timer always shows 00:00. No network, ads, Play Games or database. The Play banner ad
- * stays out because inspection mode is set, which is how `BannerAd` skips itself in previews.
+ * so the timer always shows 00:00. No network, Play Games or database.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

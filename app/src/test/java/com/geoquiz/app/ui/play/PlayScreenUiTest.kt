@@ -56,7 +56,7 @@ class PlayScreenUiTest {
 
     private fun launch(viewModel: PlayViewModel = ScreenTestFixtures.playViewModel()) {
         compose.setContent {
-            // Inspection mode keeps the banner ad out of the test.
+            // Inspection mode, as in previews (it used to keep the banner ad out).
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 GeographyQuizTheme(darkTheme = false) {
                     PlayScreen(

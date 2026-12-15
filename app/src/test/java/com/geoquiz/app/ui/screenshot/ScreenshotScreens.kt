@@ -51,7 +51,7 @@ import kotlinx.coroutines.flow.flowOf
  */
 object ScreenshotScreens {
 
-    /** Banner ads skip themselves in inspection mode, as in previews. */
+    /** Renders in inspection mode, as in previews (kept from when banner ads skipped themselves there). */
     @Composable
     private fun NoAds(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalInspectionMode provides true) { content() }
